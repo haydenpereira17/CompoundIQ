@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompoundIQ — Long-Term Investing, Fundamental & Technical Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <!-- Top Persistent Header -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="Return to Command Deck">
+      <div class="brand-mark">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <circle cx="14" cy="14" r="11.5" stroke="#E5B869" stroke-width="1.5" stroke-dasharray="3 2" />
+          <path d="M14 5L17.2 14L14 23L10.8 14L14 5Z" fill="#E5B869" opacity="0.9" />
+          <circle cx="14" cy="14" r="2.2" fill="#090C11" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CompoundIQ</div>
+        <div class="brand-sub">Fundamental · Technical · Behavioural</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-btn active" data-view="deck">Command Deck</button>
+      <button class="nav-btn" data-view="stock">Stock Analyzer</button>
+      <button class="nav-btn" data-view="funds">Mutual Fund Lab</button>
+      <button class="nav-btn" data-view="portfolio">Portfolio Architect</button>
+      <button class="nav-btn" data-view="library">Masters' Library</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="omnibox-wrap">
+        <input type="text" id="globalSearchInput" class="omnibox-input" placeholder="Search stock (AAPL, INFY.NS) or MF..." autocomplete="off" />
+        <span class="omnibox-kbd">/</span>
+        <div id="globalSearchResults" class="omnibox-dropdown hidden"></div>
+      </div>
+      <div id="apiStatusPill" class="status-pill snapshot" title="Data connection status">
+        <span class="dot"></span>
+        <span id="apiStatusText">SNAPSHOT</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="workspace">
+
+    <!-- ==================== VIEW 1: COMMAND DECK ==================== -->
+    <section id="view-deck" class="view active">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <div class="eyebrow">SYNTHESIZED FROM GRAHAM · FISHER · LYNCH · BOGLE · GREENBLATT · WEINSTEIN · MARKS</div>
+          <h1 class="editorial-h1">Invest with <em>intrinsic conviction</em>, verified by long-term market structure.</h1>
+          <p class="hero-desc">Evaluate selected global & Indian equities and mutual funds across multi-decade fundamental moats, Graham/Piotroski/Magic Formula scores, Stan Weinstein 4-stage weekly technicals, rolling returns, and real historical SIP compounding.</p>
+        </div>
+        <div class="cycle-card">
+          <div class="cycle-head">
+            <span class="label-mono">MARKET REGIME PULSE</span>
+            <span class="badge badge-gold" id="cycleLabel">Mid-Cycle Selective</span>
+          </div>
+          <div class="bench-grid" id="deckBenchmarks"></div>
+          <div class="marks-quote">
+            <span>Howard Marks:</span> "You can't predict, you can prepare." Focus on quality + margin of safety + Stage 2 leadership.
+          </div>
+        </div>
+      </div>
+
+      <!-- Screener Controls & Bubble Map -->
+      <div class="deck-controls panel">
+        <div class="control-row">
+          <div class="segmented" id="deckAssetSwitch">
+            <button class="seg-btn active" data-asset="stocks">Selected Stocks (10)</button>
+            <button class="seg-btn" data-asset="funds">Mutual Funds & ETFs (10)</button>
+          </div>
+          <div class="segmented" id="deckMarketSwitch">
+            <button class="seg-btn active" data-market="ALL">All Markets</button>
+            <button class="seg-btn" data-market="US">US / Global</button>
+            <button class="seg-btn" data-market="IN">India (NSE / AMFI)</button>
+          </div>
+        </div>
+        <div class="lens-bar" id="deckLensBar"></div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="deckTableTitle">Selected Long-Term Equities Matrix</h2>
+              <p class="panel-sub" id="deckTableSub">Click any asset row to open full Fundamental + Technical deep dive</p>
+            </div>
+            <div class="sort-wrap">
+              <label class="label-mono">Sort:</label>
+              <select id="deckSortSelect" class="select-dark"></select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="deckTable"></table>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="deckScatterTitle">Quality vs. Valuation Frontier</h2>
+              <p class="panel-sub" id="deckScatterSub">Bubble size = Market Cap · Color = Weinstein Stage · Click a bubble to inspect</p>
+            </div>
+          </div>
+          <div class="canvas-box scatter-box">
+            <canvas id="deckScatterCanvas"></canvas>
+          </div>
+          <div class="scatter-legend" id="deckScatterLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STOCK ANALYZER ==================== -->
+    <section id="view-stock" class="view">
+      <div class="asset-header panel">
+        <div class="asset-title-block">
+          <div class="asset-pills" id="stockQuickPills"></div>
+          <div class="asset-main-row">
+            <div>
+              <div class="ticker-row">
+                <h1 class="asset-name" id="stockName">—</h1>
+                <span class="ticker-badge" id="stockSymbol">—</span>
+                <span class="badge" id="stockStageBadge">—</span>
+                <span class="badge badge-outline" id="stockLynchBadge">—</span>
+              </div>
+              <p class="asset-meta" id="stockMetaLine">—</p>
+            </div>
+            <div class="price-hero">
+              <div class="price-big mono" id="stockPrice">—</div>
+              <div class="price-sub mono" id="stockPriceMeta">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="asset-kpi-strip" id="stockKpiStrip"></div>
+      </div>
+
+      <!-- Custom Ticker Fundamental Input Drawer (shown for live external tickers) -->
+      <div id="customStockDrawer" class="panel custom-drawer hidden">
+        <div class="panel-head">
+          <div>
+            <h2>Live External Equity Loaded — Plug Fundamental Inputs</h2>
+            <p class="panel-sub">All technicals (SMA 50/200, RSI, MACD, Weinstein Stage, RS, Drawdowns) are auto-computed live from Yahoo Finance. Adjust fundamentals below to run Graham, Lynch & DCF valuations.</p>
+          </div>
+          <button class="btn btn-gold btn-sm" id="applyCustomFundBtn">Recalculate Models</button>
+        </div>
+        <div class="custom-inputs-grid" id="customFundInputs"></div>
+      </div>
+
+      <!-- Technical Chart + Weinstein Stage Panel -->
+      <div class="stock-top-grid">
+        <div class="panel tech-chart-panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>Long-Term Technical &amp; Stage Analysis</h2>
+              <p class="panel-sub" id="stockStageVerdict">—</p>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented sm" id="stockTimeframeBtns">
+                <button class="seg-btn" data-weeks="52">1Y</button>
+                <button class="seg-btn" data-weeks="156">3Y</button>
+                <button class="seg-btn active" data-weeks="265">5Y</button>
+              </div>
+              <div class="segmented sm" id="stockSubPanelBtns">
+                <button class="seg-btn active" data-sub="macd">MACD</button>
+                <button class="seg-btn" data-sub="rsi">RSI (14)</button>
+                <button class="seg-btn" data-sub="rs">Rel Strength</button>
+                <button class="seg-btn" data-sub="drawdown">Drawdown</button>
+              </div>
+              <label class="chk-pill"><input type="checkbox" id="chkSma10" checked /> 50D SMA</label>
+              <label class="chk-pill"><input type="checkbox" id="chkSma40" checked /> 200D SMA</label>
+            </div>
+          </div>
+          <div class="crosshair-hud mono" id="stockChartHud">Hover chart to inspect historical weekly indicators</div>
+          <div class="canvas-box tech-box">
+            <canvas id="stockTechCanvas"></canvas>
+          </div>
+          <div class="tech-metrics-row" id="stockTechSummary"></div>
+        </div>
+
+        <div class="panel radar-panel">
+          <div class="panel-head">
+            <div>
+              <h2>6-Pillar Conviction Radar</h2>
+              <p class="panel-sub">Composite Long-Term Quality, Value &amp; Trend Score</p>
+            </div>
+            <div class="score-orb" id="stockCompositeOrb">—</div>
+          </div>
+          <div class="radar-wrap" id="stockRadarWrap"></div>
+          <div class="thesis-box" id="stockThesisBox"></div>
+        </div>
+      </div>
+
+      <!-- Fundamental Sub-Tabs -->
+      <div class="panel fund-tabs-panel">
+        <div class="subtab-bar" id="stockSubTabs">
+          <button class="subtab active" data-tab="frameworks">Book Frameworks (Graham · Piotroski · Magic Formula · Coffee Can)</button>
+          <button class="subtab" data-tab="dcf">Intrinsic Value &amp; Reverse-DCF Simulator</button>
+          <button class="subtab" data-tab="fisher">Philip Fisher 15-Point Scuttlebutt Audit</button>
+        </div>
+
+        <div id="stockTab-frameworks" class="subtab-content active">
+          <div class="frameworks-grid" id="stockFrameworksGrid"></div>
+        </div>
+
+        <div id="stockTab-dcf" class="subtab-content">
+          <div class="dcf-grid">
+            <div class="dcf-controls">
+              <h3>Seth Klarman &amp; Intrinsic Valuation Controls</h3>
+              <p class="panel-sub">Stress-test fair value per share and see what 5-year growth rate the current market price already implies (Reverse DCF).</p>
+              <div class="slider-group" id="dcfSliders"></div>
+            </div>
+            <div class="dcf-results" id="dcfResultsBox"></div>
+          </div>
+        </div>
+
+        <div id="stockTab-fisher" class="subtab-content">
+          <div class="fisher-header">
+            <div>
+              <h3>Philip Fisher Qualitative Moat &amp; Management Audit</h3>
+              <p class="panel-sub">Rate each of Fisher's 15 Scuttlebutt criteria (1–5) for <strong id="fisherStockTitle">this business</strong>. Scores persist automatically in your browser.</p>
+            </div>
+            <div class="fisher-score-pill" id="fisherScoreSummary">Score: — / 75</div>
+          </div>
+          <div class="fisher-grid" id="fisherChecklistGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MUTUAL FUND LAB ==================== -->
+    <section id="view-funds" class="view">
+      <div class="asset-header panel">
+        <div class="asset-title-block">
+          <div class="asset-pills" id="fundQuickPills"></div>
+          <div class="asset-main-row">
+            <div>
+              <div class="ticker-row">
+                <h1 class="asset-name" id="fundName">—</h1>
+                <span class="ticker-badge" id="fundCodeBadge">—</span>
+                <span class="badge badge-gold" id="fundCatBadge">—</span>
+              </div>
+              <p class="asset-meta" id="fundMetaLine">—</p>
+            </div>
+            <div class="price-hero">
+              <div class="price-big mono" id="fundNavBig">—</div>
+              <div class="price-sub mono" id="fundNavMeta">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="asset-kpi-strip" id="fundKpiStrip"></div>
+      </div>
+
+      <!-- Fund Technicals + Peer Comparison -->
+      <div class="fund-top-grid">
+        <div class="panel tech-chart-panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>NAV / Price Trend &amp; Dip-Timing Technicals</h2>
+              <p class="panel-sub">Identify Stage 2 trends vs. 200-Day SMA / Drawdown opportunities for lump-sum &amp; SIP top-ups</p>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented sm" id="fundTimeframeBtns">
+                <button class="seg-btn" data-weeks="52">1Y</button>
+                <button class="seg-btn" data-weeks="156">3Y</button>
+                <button class="seg-btn active" data-weeks="365">5Y+</button>
+              </div>
+              <div class="segmented sm" id="fundSubPanelBtns">
+                <button class="seg-btn active" data-sub="drawdown">Drawdown %</button>
+                <button class="seg-btn" data-sub="rsi">RSI (14)</button>
+                <button class="seg-btn" data-sub="rs">Rel Strength</button>
+                <button class="seg-btn" data-sub="macd">MACD</button>
+              </div>
+            </div>
+          </div>
+          <div class="crosshair-hud mono" id="fundChartHud">Hover chart to inspect historical NAV, 200D SMA &amp; Drawdown</div>
+          <div class="canvas-box tech-box">
+            <canvas id="fundTechCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Portfolio Anatomy &amp; Manager Edge</h2>
+              <p class="panel-sub">Top Holdings, Sector Exposure &amp; Capture Efficiency</p>
+            </div>
+          </div>
+          <div id="fundAnatomyBox" class="anatomy-box"></div>
+        </div>
+      </div>
+
+      <!-- Mutual Fund Deep Analytics Sub-Tabs -->
+      <div class="panel fund-tabs-panel">
+        <div class="subtab-bar" id="fundSubTabs">
+          <button class="subtab active" data-tab="rolling">Rolling Returns Consistency</button>
+          <button class="subtab" data-tab="sip">Historical SIP &amp; Dip-Booster XIRR</button>
+          <button class="subtab" data-tab="compare">Peer &amp; Benchmark Comparison</button>
+          <button class="subtab" data-tab="feedrag">John Bogle Expense Fee-Drag Lab</button>
+        </div>
+
+        <div id="fundTab-rolling" class="subtab-content active">
+          <div class="panel-head wrap-head">
+            <div>
+              <h3>Rolling CAGR Distribution (Eliminating Point-to-Point Bias)</h3>
+              <p class="panel-sub" id="rollingSummaryLine">Every overlapping window evaluated across available history</p>
+            </div>
+            <div class="segmented sm" id="rollingWindowBtns">
+              <button class="seg-btn" data-yr="1">1-Year Rolling</button>
+              <button class="seg-btn active" data-yr="3">3-Year Rolling</button>
+              <button class="seg-btn" data-yr="5">5-Year Rolling</button>
+            </div>
+          </div>
+          <div class="rolling-kpis" id="rollingKpis"></div>
+          <div class="crosshair-hud mono" id="rollingHud">Hover rolling curve to inspect exact exit date CAGR</div>
+          <div class="canvas-box rolling-box">
+            <canvas id="rollingCanvas"></canvas>
+          </div>
+        </div>
+
+        <div id="fundTab-sip" class="subtab-content">
+          <div class="sip-grid">
+            <div class="sip-controls">
+              <h3>Historical Monthly SIP + Technical Dip-Booster</h3>
+              <p class="panel-sub">Combines disciplined monthly DCA with automatic dip accumulation whenever NAV drops below its 200-Day SMA or drawdown threshold.</p>
+              <div class="slider-group" id="sipSliders"></div>
+            </div>
+            <div class="sip-results">
+              <div class="sip-kpis" id="sipKpis"></div>
+              <div class="canvas-box sip-box">
+                <canvas id="sipCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fundTab-compare" class="subtab-content">
+          <div class="compare-bar">
+            <label class="label-mono">Compare against Peer Fund:</label>
+            <select id="comparePeerSelect" class="select-dark"></select>
+            <span class="panel-sub">Normalized to Base 100 over overlapping history (includes Benchmark Index)</span>
+          </div>
+          <div class="crosshair-hud mono" id="compareHud">Hover chart to compare cumulative growth</div>
+          <div class="canvas-box compare-box">
+            <canvas id="compareCanvas"></canvas>
+          </div>
+          <div class="compare-table-wrap" id="compareMetricsTable"></div>
+        </div>
+
+        <div id="fundTab-feedrag" class="subtab-content">
+          <div class="sip-grid">
+            <div class="sip-controls">
+              <h3>John Bogle's Tyranny of Compounding Costs</h3>
+              <p class="panel-sub">"In investing, you get what you don't pay for." See how active expense ratios compound against your wealth over decades.</p>
+              <div class="slider-group" id="feeSliders"></div>
+            </div>
+            <div class="sip-results">
+              <div class="sip-kpis" id="feeKpis"></div>
+              <div class="canvas-box sip-box">
+                <canvas id="feeCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PORTFOLIO ARCHITECT ==================== -->
+    <section id="view-portfolio" class="view">
+      <div class="panel portfolio-hero">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>Long-Term Portfolio Architect &amp; Crash Stress-Tester</h2>
+            <p class="panel-sub">Blend index cores, active mutual funds, and selected moat stocks. Test blended cost, Beta, historical backtest, and Morgan Housel's "Price of Admission" drawdown resilience.</p>
+          </div>
+          <div class="template-btns" id="portfolioTemplates">
+            <button class="btn btn-outline btn-sm" data-tpl="bogle">Bogle + Quality Blend</button>
+            <button class="btn btn-outline btn-sm" data-tpl="india">India Core-Satellite</button>
+            <button class="btn btn-outline btn-sm" data-tpl="global">Global Barbell</button>
+          </div>
+        </div>
+
+        <div class="portfolio-grid">
+          <div class="portfolio-builder">
+            <div class="add-holding-row">
+              <select id="portAssetSelect" class="select-dark"></select>
+              <button class="btn btn-gold btn-sm" id="portAddBtn">+ Add Asset</button>
+              <button class="btn btn-outline btn-sm" id="portNormalizeBtn">Normalize 100%</button>
+            </div>
+            <div id="portfolioAllocList" class="alloc-list"></div>
+          </div>
+
+          <div class="portfolio-analytics">
+            <div class="port-kpis" id="portKpis"></div>
+            <div class="stress-sim-box">
+              <div class="stress-head">
+                <div>
+                  <h3>Behavioral "Price of Admission" Stress Test</h3>
+                  <p class="panel-sub">Set your portfolio capital to inspect real historical drawdowns &amp; a -30% bear market scenario</p>
+                </div>
+                <div class="capital-input-wrap">
+                  <label class="label-mono">Capital:</label>
+                  <input type="number" id="portCapitalInput" class="input-dark mono" value="100000" step="5000" min="1000" />
+                </div>
+              </div>
+              <div id="portStressCards" class="stress-cards"></div>
+            </div>
+            <div class="crosshair-hud mono" id="portfolioHud">Hover chart to inspect blended portfolio vs S&amp;P 500</div>
+            <div class="scatter-legend" style="margin-top:0;margin-bottom:8px;">
+              <span class="legend-dot"><i style="background:#E5B869"></i>Your Custom Portfolio (Solid Gold)</span>
+              <span class="legend-dot"><i style="background:#38BDF8"></i>S&amp;P 500 Benchmark (Dashed Cyan)</span>
+            </div>
+            <div class="canvas-box port-box">
+              <canvas id="portfolioCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MASTERS' LIBRARY ==================== -->
+    <section id="view-library" class="view">
+      <div class="panel library-intro">
+        <div>
+          <div class="eyebrow">DISTILLED INVESTING WISDOM</div>
+          <h1 class="editorial-h1">The Masters' Library &amp; <em>Conviction Journal</em></h1>
+          <p class="hero-desc">Twelve foundational books distilled into mathematical formulas and live screening rules. Click any book's action button to apply its lens directly to the live Screener or Valuation Lab.</p>
+        </div>
+        <div class="journal-card">
+          <h3>Personal Investment Thesis Journal</h3>
+          <p class="panel-sub">Peter Lynch: "Write down why you bought it and what breaks the thesis." Saved locally in your browser.</p>
+          <div class="journal-form">
+            <input type="text" id="journalSymbol" class="input-dark" placeholder="Ticker / Fund (e.g. MSFT or PPFAS)" />
+            <textarea id="journalThesis" class="input-dark" rows="2" placeholder="Why is this a 10-year compounder? What is your exit trigger?"></textarea>
+            <button class="btn btn-gold btn-sm" id="journalSaveBtn">Save Conviction Note</button>
+          </div>
+          <div id="journalEntries" class="journal-entries"></div>
+        </div>
+      </div>
+
+      <div class="books-grid" id="booksGrid"></div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>CompoundIQ · Educational &amp; Analytical Decision Support (Not Regulated Financial Advice) · Historical Market &amp; AMFI NAV Data Snapshot + Optional Live Proxy (`server.ps1`)</span>
+    <span id="footerTimestamp" class="mono"></span>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/snapshot-data.js"></script>
+  <script src="js/universe-data.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
